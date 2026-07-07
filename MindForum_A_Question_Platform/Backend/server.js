@@ -18,6 +18,7 @@ import multer from "multer"
 import fs from "fs"
 import { v2 as cloudinary } from "cloudinary"
 import { CloudinaryStorage } from "multer-storage-cloudinary"
+import cors from "cors"
 
 import dotenv from "dotenv"
 dotenv.config()
@@ -27,6 +28,8 @@ cloudinary.config({
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET
 });
+// ...
+
 
 const hf = new HfInference(process.env.HF_API_KEY);
 const HF_MODEL = "Qwen/Qwen2.5-7B-Instruct";
@@ -42,6 +45,10 @@ const frontendPath = path.join(__dirname,"..","Frontend")
 app.use(express.json())
 app.use(express.urlencoded({extended:true}))
 app.use(cookieParser())
+app.use(cors({
+    origin: true,      // reflects the request origin — or list your exact frontend URL(s)
+    credentials: true  // needed since you're using cookies for auth
+}))
 
 dbConnect()
 
