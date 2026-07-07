@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Experiences | ExploreLocal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="browse.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <h1 class="logo" onclick="window.location.href='/browse'">ExploreLocal</h1>
+            <div class="search-bar" id="searchBar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search experiences...">
+            </div>
+            <nav class="nav-links">
+                <a href="/browse" class="active"><i class="fas fa-compass"></i> Browse</a>
+                <a href="/my-bookings"><i class="fas fa-ticket-alt"></i> My Bookings</a>
+                <a href="/organizer"><i class="fas fa-calendar-plus"></i> Organizer</a>
+                <a href="/home"><i class="fas fa-users"></i> Community</a>
+            </nav>
+            <div class="nav-actions">
+                <div class="notification-wrapper">
+                    <i class="fas fa-bell notif-icon" onclick="window.location.href='/notifications.html'"></i>
+                </div>
+                <button class="btn-ask" onclick="window.location.href='/organizer'"><i class="fas fa-plus"></i> Host Event</button>
+                <div class="profile-section">
+                    <div class="avatar-container" id="profileTrigger" onclick="window.location.href='/logout'">
+                        <div class="avatar-letter" id="avatarLetter">?</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <div class="browse-hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Discover Local Experiences</h1>
+            <p>Trekking, workshops, photography walks, cultural events & more — book your next adventure</p>
+        </div>
+    </div>
+
+    <main class="browse-main">
+        <!-- Category Filter Chips -->
+        <div class="category-bar">
+            <button class="cat-chip active" data-cat="all" onclick="filterCategory(this, 'all')">
+                <i class="fas fa-globe"></i> All
+            </button>
+            <button class="cat-chip" data-cat="trekking" onclick="filterCategory(this, 'trekking')">
+                🥾 Trekking
+            </button>
+            <button class="cat-chip" data-cat="workshop" onclick="filterCategory(this, 'workshop')">
+                🎨 Workshops
+            </button>
+            <button class="cat-chip" data-cat="photography" onclick="filterCategory(this, 'photography')">
+                📸 Photography
+            </button>
+            <button class="cat-chip" data-cat="cultural" onclick="filterCategory(this, 'cultural')">
+                🎭 Cultural
+            </button>
+            <button class="cat-chip" data-cat="other" onclick="filterCategory(this, 'other')">
+                ✨ Other
+            </button>
+        </div>
+
+        <!-- Results Header -->
+        <div class="results-header">
+            <span id="resultsCount">Loading...</span>
+            <select id="sortSelect" onchange="sortExperiences()">
+                <option value="date">Sort by Date</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+            </select>
+        </div>
+
+        <!-- Experience Grid -->
+        <div class="experience-grid" id="experienceGrid">
+            <div class="loading-state"><i class="fas fa-circle-notch fa-spin"></i> Loading experiences...</div>
+        </div>
+    </main>
+
+    <script src="browse.js"></script>
+</body>
+</html>

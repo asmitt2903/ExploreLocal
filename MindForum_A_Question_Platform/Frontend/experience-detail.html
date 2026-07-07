@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experience Details | ExploreLocal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="experience-detail.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <h1 class="logo" onclick="window.location.href='/browse'">ExploreLocal</h1>
+            <nav class="nav-links">
+                <a href="/browse"><i class="fas fa-compass"></i> Browse</a>
+                <a href="/my-bookings"><i class="fas fa-ticket-alt"></i> My Bookings</a>
+                <a href="/organizer"><i class="fas fa-calendar-plus"></i> Organizer</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="btn-ask" onclick="window.location.href='/browse'"><i class="fas fa-arrow-left"></i> Back</button>
+                <div class="avatar-container" id="profileTrigger" onclick="window.location.href='/logout'">
+                    <div class="avatar-letter" id="avatarLetter">?</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="detail-main" id="detailMain">
+        <div class="loading-state" style="padding:80px;text-align:center;">
+            <i class="fas fa-circle-notch fa-spin" style="font-size:32px;color:#b92b27;"></i>
+            <p style="margin-top:16px;">Loading experience...</p>
+        </div>
+    </main>
+
+    <!-- Booking Confirmation Modal -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content confirm-modal-content">
+            <div class="confirm-icon"><i class="fas fa-check-circle"></i></div>
+            <h2>Booking Confirmed!</h2>
+            <p id="confirmMessage">Your booking is confirmed.</p>
+            <div class="confirm-booking-id" id="confirmBookingId"></div>
+            <div class="confirm-actions">
+                <button class="btn-post" onclick="window.location.href='/my-bookings'">View My Bookings</button>
+                <button class="btn-cancel" onclick="window.location.href='/browse'">Browse More</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="experience-detail.js"></script>
+</body>
+</html>

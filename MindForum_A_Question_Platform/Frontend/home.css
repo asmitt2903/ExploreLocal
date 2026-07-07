@@ -1139,3 +1139,24 @@ input:checked + .slider:before {
         display: none; /* Hide text, keep icons if applicable */
     }
 }
+
+/* ===== Shared ExploreLocal Badge Styles ===== */
+.exp-badge {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(185, 43, 39, 0.1);
+    color: var(--primary-color);
+}
+.exp-badge.trekking    { background: rgba(46,125,50,0.1);   color: #2e7d32; }
+.exp-badge.workshop    { background: rgba(245,127,23,0.1);  color: #e65100; }
+.exp-badge.photography { background: rgba(21,101,192,0.1);  color: #1565c0; }
+.exp-badge.cultural    { background: rgba(123,31,162,0.1);  color: #7b1fa2; }
+.exp-badge.upcoming    { background: rgba(46,125,50,0.1);   color: #2e7d32; }
+.exp-badge.cancelled   { background: rgba(211,47,47,0.1);   color: #d32f2f; }
+.exp-badge.completed   { background: rgba(120,120,120,0.1); color: #666; }
+.exp-badge.ongoing     { background: rgba(21,101,192,0.1);  color: #1565c0; }
+

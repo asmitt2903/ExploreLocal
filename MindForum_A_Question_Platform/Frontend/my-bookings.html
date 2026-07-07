@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings | ExploreLocal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="my-bookings.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <h1 class="logo" onclick="window.location.href='/browse'">ExploreLocal</h1>
+            <nav class="nav-links">
+                <a href="/browse"><i class="fas fa-compass"></i> Browse</a>
+                <a href="/my-bookings" class="active"><i class="fas fa-ticket-alt"></i> My Bookings</a>
+                <a href="/organizer"><i class="fas fa-calendar-plus"></i> Organizer</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="btn-ask" onclick="window.location.href='/browse'"><i class="fas fa-plus"></i> Book More</button>
+                <div class="avatar-container" id="profileTrigger" onclick="window.location.href='/logout'">
+                    <div class="avatar-letter" id="avatarLetter">?</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="bookings-main">
+        <div class="page-header">
+            <h1><i class="fas fa-ticket-alt"></i> My Bookings</h1>
+            <p>Track all your confirmed and past experience bookings.</p>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="tab-bar">
+            <button class="tab active" id="tabAll" onclick="filterBookings('all', this)">All</button>
+            <button class="tab" id="tabConfirmed" onclick="filterBookings('confirmed', this)">Confirmed</button>
+            <button class="tab" id="tabCancelled" onclick="filterBookings('cancelled', this)">Cancelled</button>
+        </div>
+
+        <div id="bookingsContainer">
+            <div class="loading-state"><i class="fas fa-circle-notch fa-spin"></i> Loading your bookings...</div>
+        </div>
+    </main>
+
+    <!-- Cancel Confirm Modal -->
+    <div id="cancelModal" class="modal">
+        <div class="modal-content" style="max-width:420px;margin:15% auto;padding:32px;border-radius:16px;text-align:center;">
+            <i class="fas fa-exclamation-triangle" style="font-size:40px;color:#e65100;margin-bottom:16px;display:block;"></i>
+            <h3 style="margin-bottom:8px;">Cancel this booking?</h3>
+            <p style="color:#666;font-size:14px;margin-bottom:24px;">This action cannot be undone. Your spot will be released.</p>
+            <div style="display:flex;gap:12px;justify-content:center;">
+                <button class="btn-post" style="background:#d32f2f;" id="confirmCancelBtn" onclick="confirmCancel()">Yes, Cancel</button>
+                <button class="btn-cancel" onclick="document.getElementById('cancelModal').style.display='none'">Keep Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="my-bookings.js"></script>
+</body>
+</html>

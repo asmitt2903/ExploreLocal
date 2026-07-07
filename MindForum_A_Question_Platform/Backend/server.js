@@ -10,6 +10,8 @@ import Notification from "./models/notificationModel.js"
 import AIChat from "./models/aiChatModel.js"
 import Chat from "./models/chatModel.js"
 import Message from "./models/messageModel.js"
+import Experience from "./models/experienceModel.js"
+import Booking from "./models/bookingModel.js"
 import http from "http"
 import { Server } from "socket.io"
 import { HfInference } from "@huggingface/inference"
@@ -126,13 +128,25 @@ app.post("/signup", async (req, res) => {
         // Check if user already exists
         const existingUser = await User.findOne({ email });
         if (existingUser) {
-            return res.send("User already exists");
+            return res.status(409).send("User already exists");
         }
 
         // Create new user
         const newUser = new User({ name, email, password });
         await newUser.save();
 
+        // Auto-login: issue JWT cookie so redirect to /home works
+        const token = jwt.sign(
+            { id: newUser._id, email: newUser.email },
+            process.env.JWT_SECRET,
+            { expiresIn: "1h" }
+        );
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+            maxAge: 3600000
+        });
         res.send("Signup Successful");
     } catch (error) {
         console.error("Signup error:", error);
@@ -816,6 +830,218 @@ io.on("connection", (socket) => {
     });
 });
 
+
+// =============================================
+// ===== ExploreLocal: Page Routes =============
+// =============================================
+
+app.get("/browse", auth, (req, res) => {
+    res.sendFile(path.join(frontendPath, "browse.html"));
+});
+
+app.get("/experience-detail", auth, (req, res) => {
+    res.sendFile(path.join(frontendPath, "experience-detail.html"));
+});
+
+app.get("/my-bookings", auth, (req, res) => {
+    res.sendFile(path.join(frontendPath, "my-bookings.html"));
+});
+
+app.get("/organizer", auth, (req, res) => {
+    res.sendFile(path.join(frontendPath, "organizer.html"));
+});
+
+// =============================================
+// ===== ExploreLocal: Experience API ==========
+// =============================================
+
+// Create experience (organizer)
+app.post("/api/experiences", auth, upload.single("image"), async (req, res) => {
+    try {
+        const { title, description, category, location, date, time, duration, price, capacity, difficulty, includes, meetingPoint } = req.body;
+        let imageUrl = "";
+        if (req.file) {
+            imageUrl = req.file.path.startsWith("http") ? req.file.path : `/uploads/${req.file.filename}`;
+        }
+        const includesArr = includes ? (Array.isArray(includes) ? includes : includes.split(",").map(s => s.trim())) : [];
+        const experience = new Experience({
+            title, description, category, location,
+            date: new Date(date), time, duration, price: Number(price),
+            capacity: Number(capacity), difficulty, includes: includesArr,
+            meetingPoint, image: imageUrl, organizer: req.user.id
+        });
+        await experience.save();
+        res.status(201).json(experience);
+    } catch (error) {
+        console.error("Create experience error:", error);
+        res.status(500).json({ message: "Failed to create experience: " + error.message });
+    }
+});
+
+// Get all experiences (with optional filters)
+app.get("/api/experiences", auth, async (req, res) => {
+    try {
+        const filter = {};
+        if (req.query.category && req.query.category !== "all") filter.category = req.query.category;
+        if (req.query.search) filter.title = { $regex: req.query.search, $options: "i" };
+        if (req.query.status) filter.status = req.query.status;
+        const experiences = await Experience.find(filter)
+            .populate("organizer", "name profilePic")
+            .sort({ date: 1 });
+        res.json(experiences);
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching experiences" });
+    }
+});
+
+// Get experiences created by logged-in user (organizer)
+app.get("/api/experiences/mine", auth, async (req, res) => {
+    try {
+        const experiences = await Experience.find({ organizer: req.user.id })
+            .sort({ createdAt: -1 });
+        res.json(experiences);
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching your experiences" });
+    }
+});
+
+// Get single experience
+app.get("/api/experiences/:id", auth, async (req, res) => {
+    try {
+        const experience = await Experience.findById(req.params.id)
+            .populate("organizer", "name profilePic bio")
+            .populate("registrations");
+        if (!experience) return res.status(404).json({ message: "Experience not found" });
+        res.json(experience);
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching experience" });
+    }
+});
+
+// Update experience (organizer only)
+app.put("/api/experiences/:id", auth, async (req, res) => {
+    try {
+        const experience = await Experience.findById(req.params.id);
+        if (!experience) return res.status(404).json({ message: "Not found" });
+        if (experience.organizer.toString() !== req.user.id)
+            return res.status(403).json({ message: "Not authorized" });
+        const { title, description, category, location, date, time, duration, price, capacity, difficulty, includes, meetingPoint, status } = req.body;
+        if (title) experience.title = title;
+        if (description) experience.description = description;
+        if (category) experience.category = category;
+        if (location) experience.location = location;
+        if (date) experience.date = new Date(date);
+        if (time) experience.time = time;
+        if (duration) experience.duration = duration;
+        if (price !== undefined) experience.price = Number(price);
+        if (capacity !== undefined) experience.capacity = Number(capacity);
+        if (difficulty) experience.difficulty = difficulty;
+        if (includes) experience.includes = Array.isArray(includes) ? includes : includes.split(",").map(s => s.trim());
+        if (meetingPoint) experience.meetingPoint = meetingPoint;
+        if (status) experience.status = status;
+        await experience.save();
+        res.json(experience);
+    } catch (error) {
+        res.status(500).json({ message: "Update failed: " + error.message });
+    }
+});
+
+// Delete experience (organizer only)
+app.delete("/api/experiences/:id", auth, async (req, res) => {
+    try {
+        const experience = await Experience.findById(req.params.id);
+        if (!experience) return res.status(404).json({ message: "Not found" });
+        if (experience.organizer.toString() !== req.user.id)
+            return res.status(403).json({ message: "Not authorized" });
+        await Booking.deleteMany({ experience: req.params.id });
+        await Experience.findByIdAndDelete(req.params.id);
+        res.json({ message: "Experience deleted" });
+    } catch (error) {
+        res.status(500).json({ message: "Delete failed" });
+    }
+});
+
+// Get participants for an experience (organizer only)
+app.get("/api/experiences/:id/participants", auth, async (req, res) => {
+    try {
+        const experience = await Experience.findById(req.params.id);
+        if (!experience) return res.status(404).json({ message: "Not found" });
+        if (experience.organizer.toString() !== req.user.id)
+            return res.status(403).json({ message: "Not authorized" });
+        const bookings = await Booking.find({ experience: req.params.id, status: "confirmed" })
+            .populate("user", "name email profilePic")
+            .sort({ createdAt: -1 });
+        res.json(bookings);
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching participants" });
+    }
+});
+
+// =============================================
+// ===== ExploreLocal: Booking API =============
+// =============================================
+
+// Book an experience
+app.post("/api/experiences/:id/book", auth, async (req, res) => {
+    try {
+        const experience = await Experience.findById(req.params.id);
+        if (!experience) return res.status(404).json({ message: "Experience not found" });
+        if (experience.status === "cancelled") return res.status(400).json({ message: "This experience is cancelled" });
+
+        const confirmedBookings = await Booking.find({ experience: req.params.id, status: "confirmed" });
+        const bookedCount = confirmedBookings.reduce((sum, b) => sum + b.participants, 0);
+        const { name, email, phone, participants } = req.body;
+        const numParticipants = Number(participants) || 1;
+        if (bookedCount + numParticipants > experience.capacity)
+            return res.status(400).json({ message: "Not enough spots available" });
+
+        const booking = new Booking({
+            experience: req.params.id,
+            user: req.user.id,
+            name, email, phone,
+            participants: numParticipants,
+            totalAmount: experience.price * numParticipants
+        });
+        await booking.save();
+        experience.registrations.push(booking._id);
+        await experience.save();
+        res.status(201).json(booking);
+    } catch (error) {
+        console.error("Booking error:", error);
+        res.status(500).json({ message: "Booking failed: " + error.message });
+    }
+});
+
+// Get my bookings (user)
+app.get("/api/bookings/my", auth, async (req, res) => {
+    try {
+        const bookings = await Booking.find({ user: req.user.id })
+            .populate("experience", "title category location date time image organizer price")
+            .sort({ createdAt: -1 });
+        res.json(bookings);
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching bookings" });
+    }
+});
+
+// Cancel booking
+app.delete("/api/bookings/:id", auth, async (req, res) => {
+    try {
+        const booking = await Booking.findById(req.params.id);
+        if (!booking) return res.status(404).json({ message: "Booking not found" });
+        if (booking.user.toString() !== req.user.id)
+            return res.status(403).json({ message: "Not authorized" });
+        booking.status = "cancelled";
+        await booking.save();
+        // Remove from experience registrations
+        await Experience.findByIdAndUpdate(booking.experience, {
+            $pull: { registrations: booking._id }
+        });
+        res.json({ message: "Booking cancelled" });
+    } catch (error) {
+        res.status(500).json({ message: "Cancel failed" });
+    }
+});
 
 // ✅ Correct for Render
 const PORT = process.env.PORT || 3000;

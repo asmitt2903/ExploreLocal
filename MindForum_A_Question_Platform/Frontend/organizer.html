@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizer Dashboard | ExploreLocal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="organizer.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <h1 class="logo" onclick="window.location.href='/browse'">ExploreLocal</h1>
+            <nav class="nav-links">
+                <a href="/browse"><i class="fas fa-compass"></i> Browse</a>
+                <a href="/my-bookings"><i class="fas fa-ticket-alt"></i> My Bookings</a>
+                <a href="/organizer" class="active"><i class="fas fa-calendar-plus"></i> Organizer</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="btn-ask" id="btnCreateEvent" onclick="openCreateModal()"><i class="fas fa-plus"></i> Create Event</button>
+                <div class="avatar-container" id="profileTrigger" onclick="window.location.href='/logout'">
+                    <div class="avatar-letter" id="avatarLetter">?</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="org-main">
+        <div class="org-header">
+            <div>
+                <h1><i class="fas fa-chart-bar"></i> Organizer Dashboard</h1>
+                <p>Create and manage your experiences, view registrations and participants.</p>
+            </div>
+            <button class="btn-ask" onclick="openCreateModal()"><i class="fas fa-plus"></i> Create Event</button>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row" id="statsRow">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-check"></i></div><div><span class="stat-num" id="statTotal">-</span><span class="stat-label">Total Events</span></div></div>
+            <div class="stat-card"><div class="stat-icon green"><i class="fas fa-clock"></i></div><div><span class="stat-num" id="statUpcoming">-</span><span class="stat-label">Upcoming</span></div></div>
+            <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-users"></i></div><div><span class="stat-num" id="statParticipants">-</span><span class="stat-label">Total Registrations</span></div></div>
+            <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-rupee-sign"></i></div><div><span class="stat-num" id="statRevenue">-</span><span class="stat-label">Revenue Potential</span></div></div>
+        </div>
+
+        <!-- Events Table -->
+        <div class="events-section">
+            <div class="events-section-header">
+                <h2>Your Experiences</h2>
+                <select id="statusFilter" onchange="filterEvents()" style="padding:8px 12px;border:1.5px solid var(--border-color);border-radius:8px;font-family:'Outfit',sans-serif;font-size:13px;outline:none;">
+                    <option value="all">All Statuses</option>
+                    <option value="upcoming">Upcoming</option>
+                    <option value="ongoing">Ongoing</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div id="eventsContainer">
+                <div class="loading-state"><i class="fas fa-circle-notch fa-spin"></i> Loading your events...</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create / Edit Event Modal -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content event-modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Create Experience</h2>
+                <span class="close-btn" onclick="closeEventModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="eventForm" onsubmit="submitEvent(event)">
+                    <input type="hidden" id="editId">
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label>Title *</label>
+                            <input type="text" id="fTitle" placeholder="e.g. Himalayan Sunrise Trek" required>
+                        </div>
+                        <div class="form-group full">
+                            <label>Description *</label>
+                            <textarea id="fDescription" placeholder="Describe the experience in detail..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Category *</label>
+                            <select id="fCategory" required>
+                                <option value="">Select category</option>
+                                <option value="trekking">🥾 Trekking</option>
+                                <option value="workshop">🎨 Workshop</option>
+                                <option value="photography">📸 Photography</option>
+                                <option value="cultural">🎭 Cultural</option>
+                                <option value="other">✨ Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Difficulty</label>
+                            <select id="fDifficulty">
+                                <option value="Easy">Easy</option>
+                                <option value="Moderate">Moderate</option>
+                                <option value="Hard">Hard</option>
+                            </select>
+                        </div>
+                        <div class="form-group full">
+                            <label>Location *</label>
+                            <input type="text" id="fLocation" placeholder="e.g. Manali, Himachal Pradesh" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Date *</label>
+                            <input type="date" id="fDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Time *</label>
+                            <input type="text" id="fTime" placeholder="e.g. 06:00 AM" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Duration</label>
+                            <input type="text" id="fDuration" placeholder="e.g. 4 hours">
+                        </div>
+                        <div class="form-group">
+                            <label>Meeting Point</label>
+                            <input type="text" id="fMeetingPoint" placeholder="e.g. Main Bus Stand">
+                        </div>
+                        <div class="form-group">
+                            <label>Price per Person (₹) *</label>
+                            <input type="number" id="fPrice" min="0" placeholder="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Max Capacity *</label>
+                            <input type="number" id="fCapacity" min="1" placeholder="20" required>
+                        </div>
+                        <div class="form-group full">
+                            <label>What's Included (comma-separated)</label>
+                            <input type="text" id="fIncludes" placeholder="e.g. Guide, Breakfast, Safety gear">
+                        </div>
+                        <div class="form-group full">
+                            <label>Image URL (optional)</label>
+                            <input type="url" id="fImage" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="form-group" id="statusGroupWrapper" style="display:none;">
+                            <label>Status</label>
+                            <select id="fStatus">
+                                <option value="upcoming">Upcoming</option>
+                                <option value="ongoing">Ongoing</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeEventModal()">Cancel</button>
+                <button class="btn-post" onclick="submitEvent(event)" id="submitEventBtn">Create Experience</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Participants Modal -->
+    <div id="participantsModal" class="modal">
+        <div class="modal-content participants-modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-users"></i> Participants</h2>
+                <span class="close-btn" onclick="document.getElementById('participantsModal').style.display='none'">&times;</span>
+            </div>
+            <div class="modal-body" id="participantsBody">
+                <div class="loading-state"><i class="fas fa-circle-notch fa-spin"></i> Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="organizer.js"></script>
+</body>
+</html>

@@ -29,10 +29,9 @@ form.addEventListener("submit", async function (e) {
 
     if (response.ok) {
       alert("Signup successful ✅");
-
-      // 🔥 redirect to home
-      window.location.href = "/home";
-
+      window.location.href = "/browse";
+    } else if (response.status === 409) {
+      alert("An account with this email already exists. Please login.");
     } else {
       alert("Error: " + result);
     }
