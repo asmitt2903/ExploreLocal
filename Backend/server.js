@@ -18,6 +18,7 @@ import multer from "multer"
 import fs from "fs"
 import { v2 as cloudinary } from "cloudinary"
 import { CloudinaryStorage } from "multer-storage-cloudinary"
+import cors from "cors"
 
 import dotenv from "dotenv"
 dotenv.config()
@@ -38,6 +39,11 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const frontendPath = path.join(__dirname,"..","Frontend")
+
+app.use(cors({          // ❌ app doesn't exist yet
+    origin: true,
+    credentials: true
+}))
 
 app.use(express.json())
 app.use(express.urlencoded({extended:true}))
